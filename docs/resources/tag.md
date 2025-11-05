@@ -14,8 +14,8 @@ Tags are assigned to entries and assets to group them in your environment. Tags 
 
 ```terraform
 resource "contentful_tag" "example_tag" {
-  space_id       = "space-id"
-  environment_id = "master"
+  space_id    = "space-id"
+  environment = "master"
 
   name       = "custom-tag-name"
   visibility = "public"
@@ -27,10 +27,13 @@ resource "contentful_tag" "example_tag" {
 
 ### Required
 
-- `environment_id` (String) Environment ID
 - `name` (String) The name of the tag
 - `space_id` (String) Space ID
 - `visibility` (String) Determines if a tag is publicly accessible or not. List of visibility values: ["public", "private"].
+
+### Optional
+
+- `environment` (String) Environment ID. By default uses provider environment.
 
 ### Read-Only
 

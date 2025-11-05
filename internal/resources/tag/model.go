@@ -7,10 +7,10 @@ import (
 
 // Tag is the main resource schema data
 type Tag struct {
-	ID            types.String `tfsdk:"id"`
-	Version       types.Int64  `tfsdk:"version"`
-	SpaceID       types.String `tfsdk:"space_id"`
-	EnvironmentID types.String `tfsdk:"environment_id"`
+	ID          types.String `tfsdk:"id"`
+	Version     types.Int64  `tfsdk:"version"`
+	SpaceID     types.String `tfsdk:"space_id"`
+	Environment types.String `tfsdk:"environment"`
 
 	Name       types.String `tfsdk:"name"`
 	Visibility types.String `tfsdk:"visibility"`
@@ -21,7 +21,7 @@ func (t *Tag) Import(tag *sdk.Tag) error {
 	t.ID = types.StringValue(tag.Sys.Id)
 	t.Version = types.Int64Value(tag.Sys.Version)
 	t.SpaceID = types.StringValue(tag.Sys.Space.Sys.Id)
-	t.EnvironmentID = types.StringValue(tag.Sys.Environment.Sys.Id)
+	t.Environment = types.StringValue(tag.Sys.Environment.Sys.Id)
 
 	t.Name = types.StringValue(tag.Name)
 	t.Visibility = types.StringValue(string(*tag.Sys.Visibility))

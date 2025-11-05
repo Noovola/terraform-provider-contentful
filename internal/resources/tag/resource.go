@@ -32,7 +32,8 @@ func NewTagResource() resource.Resource {
 
 // tagResource is the resource implementation.
 type tagResource struct {
-	client *sdk.ClientWithResponses
+	client             *sdk.ClientWithResponses
+	defaultEnvironment string
 }
 
 func (e *tagResource) Metadata(_ context.Context, request resource.MetadataRequest, response *resource.MetadataResponse) {
@@ -61,9 +62,10 @@ func (e *tagResource) Schema(_ context.Context, _ resource.SchemaRequest, respon
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
-			"environment_id": schema.StringAttribute{
-				Required:    true,
-				Description: "Environment ID",
+			"environment": schema.StringAttribute{
+				Optional:    true,
+				Computed:    true,
+				Description: "Environment ID. By default uses provider environment.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
@@ -90,6 +92,7 @@ func (e *tagResource) Configure(_ context.Context, request resource.ConfigureReq
 
 	data := request.ProviderData.(utils.ProviderData)
 	e.client = data.Client
+	e.defaultEnvironment = data.Environment
 }
 
 func (e *tagResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
@@ -110,12 +113,16 @@ func (e *tagResource) Create(ctx context.Context, request resource.CreateRequest
 
 	plan.ID = types.StringValue(id.String())
 
+	if plan.Environment.IsNull() || plan.Environment.IsUnknown() {
+		plan.Environment = types.StringValue(e.defaultEnvironment)
+	}
+
 	draft := plan.DraftForUpsert()
 
 	resp, err := e.client.UpsertTagWithResponse(
 		ctx,
 		plan.SpaceID.ValueString(),
-		plan.EnvironmentID.ValueString(),
+		plan.Environment.ValueString(),
 		plan.ID.ValueString(),
 		nil,
 		draft,
@@ -153,7 +160,7 @@ func (e *tagResource) Read(ctx context.Context, request resource.ReadRequest, re
 	resp, err := e.client.GetTagWithResponse(
 		ctx,
 		state.SpaceID.ValueString(),
-		state.EnvironmentID.ValueString(),
+		state.Environment.ValueString(),
 		state.ID.ValueString(),
 	)
 	if err := utils.CheckClientResponse(resp, err, http.StatusOK); err != nil {
@@ -211,7 +218,7 @@ func (e *tagResource) Update(ctx context.Context, request resource.UpdateRequest
 	resp, err := e.client.UpsertTagWithResponse(
 		ctx,
 		plan.SpaceID.ValueString(),
-		plan.EnvironmentID.ValueString(),
+		plan.Environment.ValueString(),
 		plan.ID.ValueString(),
 		params,
 		draft,
@@ -250,7 +257,7 @@ func (e *tagResource) Delete(ctx context.Context, request resource.DeleteRequest
 	resp, err := e.client.GetTagWithResponse(
 		ctx,
 		state.SpaceID.ValueString(),
-		state.EnvironmentID.ValueString(),
+		state.Environment.ValueString(),
 		state.ID.ValueString(),
 	)
 	if err := utils.CheckClientResponse(resp, err, http.StatusOK); err != nil {
@@ -284,7 +291,7 @@ func (e *tagResource) Delete(ctx context.Context, request resource.DeleteRequest
 	deleteResp, err := e.client.DeleteTagWithResponse(
 		ctx,
 		state.SpaceID.ValueString(),
-		state.EnvironmentID.ValueString(),
+		state.Environment.ValueString(),
 		state.ID.ValueString(),
 		params,
 	)

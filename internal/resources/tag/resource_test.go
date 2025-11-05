@@ -54,7 +54,7 @@ func TestTagResource_Basic(t *testing.T) {
 					return fmt.Sprintf("%s:%s:%s",
 						rs.Primary.Attributes["id"],
 						rs.Primary.Attributes["space_id"],
-						rs.Primary.Attributes["environment_id"],
+						rs.Primary.Attributes["environment"],
 					), nil
 				},
 			},
@@ -89,6 +89,37 @@ func TestTagResource_VisibilityCannotBeChange(t *testing.T) {
 	})
 }
 
+func TestTagResource_WithDefaultEnvironment(t *testing.T) {
+	spaceID := acctest.GetSpaceID()
+	resourceName := "contentful_tag.example_tag"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		CheckDestroy:             testAccCheckContentfulTagDestroy,
+		ProtoV6ProviderFactories: acctest.TestProvider(),
+		Steps: []resource.TestStep{
+			{
+				Config: testEntryConfigWithDefaultEnvironment(spaceID, "Custom Tag"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckContentfulTagExists(t, resourceName, func(t *testing.T, tag *sdk.Tag) {
+						assert.Equal(t, "Custom Tag", tag.Name)
+						assert.Equal(t, spaceID, tag.Sys.Space.Sys.Id)
+					}),
+				),
+			},
+			{
+				Config: testEntryConfigWithDefaultEnvironment(spaceID, "New name"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckContentfulTagExists(t, resourceName, func(t *testing.T, tag *sdk.Tag) {
+						assert.Equal(t, "New name", tag.Name)
+						assert.Equal(t, spaceID, tag.Sys.Space.Sys.Id)
+					}),
+				),
+			},
+		},
+	})
+}
+
 type assertFunc func(*testing.T, *sdk.Tag)
 
 func testAccCheckContentfulTagExists(t *testing.T, resourceName string, assertFunc assertFunc) resource.TestCheckFunc {
@@ -118,9 +149,9 @@ func getTagFromState(s *terraform.State, resourceName string) (*sdk.Tag, error) 
 		return nil, fmt.Errorf("no space_id is set")
 	}
 
-	environmentID := rs.Primary.Attributes["environment_id"]
+	environmentID := rs.Primary.Attributes["environment"]
 	if environmentID == "" {
-		return nil, fmt.Errorf("no environment_id is set")
+		return nil, fmt.Errorf("no environment is set")
 	}
 
 	fmt.Println(rs.Primary.ID)
@@ -150,9 +181,9 @@ func testAccCheckContentfulTagDestroy(s *terraform.State) error {
 			return fmt.Errorf("no space_id is set")
 		}
 
-		environmentID := rs.Primary.Attributes["environment_id"]
+		environmentID := rs.Primary.Attributes["environment"]
 		if environmentID == "" {
-			return fmt.Errorf("no environment_id is set")
+			return fmt.Errorf("no environment is set")
 		}
 
 		resp, err := client.GetTagWithResponse(context.Background(), spaceID, environmentID, rs.Primary.ID)
@@ -173,10 +204,10 @@ func testAccCheckContentfulTagDestroy(s *terraform.State) error {
 func testEntryConfig(spaceID, environmentID string) string {
 	return fmt.Sprintf(`
 resource "contentful_tag" "example_tag" {
-  space_id       = "%s"
-  environment_id = "%s"
-  name           = "[automated] Custom Tag"
-  visibility     = "public"
+  space_id    = "%s"
+  environment = "%s"
+  name        = "[automated] Custom Tag"
+  visibility  = "public"
 }
 `, spaceID, environmentID)
 }
@@ -184,10 +215,10 @@ resource "contentful_tag" "example_tag" {
 func testEntryUpdateConfig(spaceID, environmentID string) string {
 	return fmt.Sprintf(`
 resource "contentful_tag" "example_tag" {
-  space_id       = "%s"
-  environment_id = "%s"
-  name           = "custom-tag-name"
-  visibility     = "public"
+  space_id    = "%s"
+  environment = "%s"
+  name        = "custom-tag-name"
+  visibility  = "public"
 }
 `, spaceID, environmentID)
 }
@@ -195,10 +226,20 @@ resource "contentful_tag" "example_tag" {
 func testEntryConfigUpdateVisibility(spaceID, environmentID string) string {
 	return fmt.Sprintf(`
 resource "contentful_tag" "example_tag" {
-  space_id       = "%s"
-  environment_id = "%s"
-  name           = "[automated] Custom Tag"
-  visibility     = "private"
+  space_id    = "%s"
+  environment = "%s"
+  name        = "[automated] Custom Tag"
+  visibility  = "private"
 }
 `, spaceID, environmentID)
+}
+
+func testEntryConfigWithDefaultEnvironment(spaceID, name string) string {
+	return fmt.Sprintf(`
+resource "contentful_tag" "example_tag" {
+  space_id    = "%s"
+  name        = "%s"
+  visibility  = "public"
+}
+`, spaceID, name)
 }

@@ -28,6 +28,8 @@ import (
 	"github.com/labd/terraform-provider-contentful/internal/utils"
 )
 
+const defaultEnvironment = "master"
+
 var (
 	_ provider.Provider = &contentfulProvider{}
 )
@@ -109,6 +111,17 @@ func (c contentfulProvider) Configure(ctx context.Context, request provider.Conf
 		organizationId = config.OrganizationId.ValueString()
 	}
 
+	var environmentId string
+	if config.Environment.IsUnknown() || config.Environment.IsNull() {
+		environmentId = os.Getenv("CONTENTFUL_ENVIRONMENT")
+	} else {
+		environmentId = config.Environment.ValueString()
+	}
+
+	if environmentId == "" {
+		environmentId = defaultEnvironment
+	}
+
 	var baseURL string
 	if config.BaseURL.IsUnknown() || config.BaseURL.IsNull() {
 		value, isSet := os.LookupEnv("CONTENTFUL_BASE_URL")
@@ -135,6 +148,7 @@ func (c contentfulProvider) Configure(ctx context.Context, request provider.Conf
 		Client:         clientNew,
 		ClientUpload:   clientUpload,
 		OrganizationId: organizationId,
+		Environment:    environmentId,
 	}
 
 	response.ResourceData = data
