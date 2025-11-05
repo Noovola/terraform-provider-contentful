@@ -2,7 +2,6 @@ package provider
 
 import (
 	"context"
-	"github.com/labd/terraform-provider-contentful/internal/resources/app_event_subscription"
 	"os"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/labd/terraform-provider-contentful/internal/resources/api_key"
 	"github.com/labd/terraform-provider-contentful/internal/resources/app_definition"
+	"github.com/labd/terraform-provider-contentful/internal/resources/app_event_subscription"
 	"github.com/labd/terraform-provider-contentful/internal/resources/app_installation"
 	"github.com/labd/terraform-provider-contentful/internal/resources/asset"
 	"github.com/labd/terraform-provider-contentful/internal/resources/contenttype"
@@ -23,9 +23,12 @@ import (
 	"github.com/labd/terraform-provider-contentful/internal/resources/preview_environment"
 	"github.com/labd/terraform-provider-contentful/internal/resources/role"
 	"github.com/labd/terraform-provider-contentful/internal/resources/space"
+	"github.com/labd/terraform-provider-contentful/internal/resources/tag"
 	"github.com/labd/terraform-provider-contentful/internal/resources/webhook"
 	"github.com/labd/terraform-provider-contentful/internal/utils"
 )
+
+const defaultEnvironment = "master"
 
 var (
 	_ provider.Provider = &contentfulProvider{}
@@ -108,6 +111,17 @@ func (c contentfulProvider) Configure(ctx context.Context, request provider.Conf
 		organizationId = config.OrganizationId.ValueString()
 	}
 
+	var environmentId string
+	if config.Environment.IsUnknown() || config.Environment.IsNull() {
+		environmentId = os.Getenv("CONTENTFUL_ENVIRONMENT")
+	} else {
+		environmentId = config.Environment.ValueString()
+	}
+
+	if environmentId == "" {
+		environmentId = defaultEnvironment
+	}
+
 	var baseURL string
 	if config.BaseURL.IsUnknown() || config.BaseURL.IsNull() {
 		value, isSet := os.LookupEnv("CONTENTFUL_BASE_URL")
@@ -134,6 +148,7 @@ func (c contentfulProvider) Configure(ctx context.Context, request provider.Conf
 		Client:         clientNew,
 		ClientUpload:   clientUpload,
 		OrganizationId: organizationId,
+		Environment:    environmentId,
 	}
 
 	response.ResourceData = data
@@ -162,5 +177,6 @@ func (c contentfulProvider) Resources(_ context.Context) []func() resource.Resou
 		role.NewRoleResource,
 		space.NewSpaceResource,
 		webhook.NewWebhookResource,
+		tag.NewTagResource,
 	}
 }

@@ -1156,6 +1156,60 @@ paths:
         "204":
           description: No Content
 
+  /spaces/{spaceId}/environments/{environmentId}/tags/{tagId}:
+    parameters:
+      - $ref: "#/components/parameters/spaceId"
+      - $ref: "#/components/parameters/environmentId"
+      - $ref: "#/components/parameters/tagId"
+    get:
+      summary: Get a tag
+      description: Retrieves a specific tag by ID
+      operationId: getTag
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+    put:
+      summary: Create or update tag
+      description: Creates or updates tag.
+      operationId: upsertTag
+      parameters:
+        - in: header
+          name: X-Contentful-Version
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TagUpsert"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tag"
+    delete:
+      summary: Delete a tag
+      description: Deletes a tag
+      operationId: deleteTag
+      parameters:
+        - $ref: "#/components/parameters/resourceVersion"
+      responses:
+        "204":
+          description: No Content
+
   /organizations/{organizationId}/app_uploads:
     servers:
       - url: https://upload.contentful.com
@@ -1359,6 +1413,13 @@ components:
       schema:
         type: string
       description: ID of the environment
+    tagId:
+      name: tagId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: ID of the tag
     organizationId:
       name: organizationId
       in: path
@@ -2397,6 +2458,59 @@ components:
       required:
         - name
         - description
+
+    TagUpsert:
+      type: object
+      properties:
+        name:
+          type: string
+          description: A human-readable unique identifier for the tag.
+          example: "Tag Name"
+        sys:
+          $ref: "#/components/schemas/SystemPropertiesTagUpsert"
+      required:
+        - name
+        - sys
+
+    SystemPropertiesTagUpsert:
+      type: object
+      properties:
+        id:
+          description: A unique identifier for referencing the tag.
+          type: string
+        type:
+          description: Tag type.
+          type: string
+        visibility:
+          description: A sys property that determines if a tag is publicly accessible or not.
+          enum: [ public, private ]
+          type: string
+      required:
+        - id
+        - type
+        - visibility
+
+    Tag:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the tag.
+        sys:
+          $ref: '#/components/schemas/SystemPropertiesTag'
+      required:
+        - name
+        - sys
+
+    SystemPropertiesTag:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/SystemPropertiesResource'
+        - properties:
+            visibility:
+              description: A sys property that determines if a tag is publicly accessible or not.
+              enum: [ public, private ]
+              type: string
 
     Space:
       type: object

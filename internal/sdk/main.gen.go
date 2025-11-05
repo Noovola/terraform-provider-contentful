@@ -205,6 +205,18 @@ const (
 	SystemPropertiesPreviewEnvironmentTypePreviewEnvironment SystemPropertiesPreviewEnvironmentType = "PreviewEnvironment"
 )
 
+// Defines values for SystemPropertiesTagVisibility.
+const (
+	SystemPropertiesTagVisibilityPrivate SystemPropertiesTagVisibility = "private"
+	SystemPropertiesTagVisibilityPublic  SystemPropertiesTagVisibility = "public"
+)
+
+// Defines values for SystemPropertiesTagUpsertVisibility.
+const (
+	SystemPropertiesTagUpsertVisibilityPrivate SystemPropertiesTagUpsertVisibility = "private"
+	SystemPropertiesTagUpsertVisibilityPublic  SystemPropertiesTagUpsertVisibility = "public"
+)
+
 // Defines values for WebhookCollectionSysType.
 const (
 	WebhookCollectionSysTypeArray WebhookCollectionSysType = "Array"
@@ -1508,6 +1520,61 @@ type SystemPropertiesSpace struct {
 	Version int64 `json:"version"`
 }
 
+// SystemPropertiesTag defines model for SystemPropertiesTag.
+type SystemPropertiesTag struct {
+	CreatedBy   SystemPropertiesReference  `json:"createdBy"`
+	Environment *SystemPropertiesReference `json:"environment,omitempty"`
+
+	// Id Resource ID
+	Id    string                    `json:"id"`
+	Space SystemPropertiesReference `json:"space"`
+
+	// Type Resource type
+	Type string `json:"type"`
+
+	// UpdatedAt Last update timestamp
+	UpdatedAt *time.Time                 `json:"updatedAt,omitempty"`
+	UpdatedBy *SystemPropertiesReference `json:"updatedBy,omitempty"`
+
+	// Version Resource version
+	Version int64 `json:"version"`
+
+	// Visibility A sys property that determines if a tag is publicly accessible or not.
+	Visibility *SystemPropertiesTagVisibility `json:"visibility,omitempty"`
+}
+
+// SystemPropertiesTagVisibility A sys property that determines if a tag is publicly accessible or not.
+type SystemPropertiesTagVisibility string
+
+// SystemPropertiesTagUpsert defines model for SystemPropertiesTagUpsert.
+type SystemPropertiesTagUpsert struct {
+	// Id A unique identifier for referencing the tag.
+	Id string `json:"id"`
+
+	// Type Tag type.
+	Type string `json:"type"`
+
+	// Visibility A sys property that determines if a tag is publicly accessible or not.
+	Visibility SystemPropertiesTagUpsertVisibility `json:"visibility"`
+}
+
+// SystemPropertiesTagUpsertVisibility A sys property that determines if a tag is publicly accessible or not.
+type SystemPropertiesTagUpsertVisibility string
+
+// Tag defines model for Tag.
+type Tag struct {
+	// Name The name of the tag.
+	Name string              `json:"name"`
+	Sys  SystemPropertiesTag `json:"sys"`
+}
+
+// TagUpsert defines model for TagUpsert.
+type TagUpsert struct {
+	// Name A human-readable unique identifier for the tag.
+	Name string                    `json:"name"`
+	Sys  SystemPropertiesTagUpsert `json:"sys"`
+}
+
 // Webhook defines model for Webhook.
 type Webhook struct {
 	// Active Whether the webhook is active
@@ -1657,6 +1724,9 @@ type Skip = int
 
 // SpaceId defines model for spaceId.
 type SpaceId = string
+
+// TagId defines model for tagId.
+type TagId = string
 
 // WebhookId defines model for webhookId.
 type WebhookId = string
@@ -1927,6 +1997,17 @@ type UpdateLocaleParams struct {
 	XContentfulVersion ResourceVersion `json:"X-Contentful-Version"`
 }
 
+// DeleteTagParams defines parameters for DeleteTag.
+type DeleteTagParams struct {
+	// XContentfulVersion The version of the locale to update.
+	XContentfulVersion ResourceVersion `json:"X-Contentful-Version"`
+}
+
+// UpsertTagParams defines parameters for UpsertTag.
+type UpsertTagParams struct {
+	XContentfulVersion *string `json:"X-Contentful-Version,omitempty"`
+}
+
 // GetAllPreviewApiKeysParams defines parameters for GetAllPreviewApiKeys.
 type GetAllPreviewApiKeysParams struct {
 	// Limit Maximum number of items to return
@@ -2049,6 +2130,9 @@ type CreateLocaleJSONRequestBody = LocaleCreate
 
 // UpdateLocaleJSONRequestBody defines body for UpdateLocale for application/json ContentType.
 type UpdateLocaleJSONRequestBody = LocaleUpdate
+
+// UpsertTagJSONRequestBody defines body for UpsertTag for application/json ContentType.
+type UpsertTagJSONRequestBody = TagUpsert
 
 // CreatePreviewEnvironmentJSONRequestBody defines body for CreatePreviewEnvironment for application/json ContentType.
 type CreatePreviewEnvironmentJSONRequestBody = PreviewEnvironmentInput
@@ -2628,6 +2712,17 @@ type ClientInterface interface {
 	UpdateLocaleWithBody(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, localeId LocaleId, params *UpdateLocaleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	UpdateLocale(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, localeId LocaleId, params *UpdateLocaleParams, body UpdateLocaleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteTag request
+	DeleteTag(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *DeleteTagParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTag request
+	GetTag(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpsertTagWithBody request with any body
+	UpsertTagWithBody(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpsertTag(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, body UpsertTagJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAllPreviewApiKeys request
 	GetAllPreviewApiKeys(ctx context.Context, spaceId SpaceId, params *GetAllPreviewApiKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3664,6 +3759,54 @@ func (c *Client) UpdateLocaleWithBody(ctx context.Context, spaceId SpaceId, envi
 
 func (c *Client) UpdateLocale(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, localeId LocaleId, params *UpdateLocaleParams, body UpdateLocaleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateLocaleRequest(c.Server, spaceId, environmentId, localeId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteTag(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *DeleteTagParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTagRequest(c.Server, spaceId, environmentId, tagId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetTag(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTagRequest(c.Server, spaceId, environmentId, tagId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpsertTagWithBody(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpsertTagRequestWithBody(c.Server, spaceId, environmentId, tagId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpsertTag(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, body UpsertTagJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpsertTagRequest(c.Server, spaceId, environmentId, tagId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -7606,6 +7749,191 @@ func NewUpdateLocaleRequestWithBody(server string, spaceId SpaceId, environmentI
 	return req, nil
 }
 
+// NewDeleteTagRequest generates requests for DeleteTag
+func NewDeleteTagRequest(server string, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *DeleteTagParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "spaceId", runtime.ParamLocationPath, spaceId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "environmentId", runtime.ParamLocationPath, environmentId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "tagId", runtime.ParamLocationPath, tagId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/spaces/%s/environments/%s/tags/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Contentful-Version", runtime.ParamLocationHeader, params.XContentfulVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-Contentful-Version", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewGetTagRequest generates requests for GetTag
+func NewGetTagRequest(server string, spaceId SpaceId, environmentId EnvironmentId, tagId TagId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "spaceId", runtime.ParamLocationPath, spaceId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "environmentId", runtime.ParamLocationPath, environmentId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "tagId", runtime.ParamLocationPath, tagId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/spaces/%s/environments/%s/tags/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpsertTagRequest calls the generic UpsertTag builder with application/json body
+func NewUpsertTagRequest(server string, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, body UpsertTagJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpsertTagRequestWithBody(server, spaceId, environmentId, tagId, params, "application/json", bodyReader)
+}
+
+// NewUpsertTagRequestWithBody generates requests for UpsertTag with any type of body
+func NewUpsertTagRequestWithBody(server string, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "spaceId", runtime.ParamLocationPath, spaceId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "environmentId", runtime.ParamLocationPath, environmentId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "tagId", runtime.ParamLocationPath, tagId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/spaces/%s/environments/%s/tags/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XContentfulVersion != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Contentful-Version", runtime.ParamLocationHeader, *params.XContentfulVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Contentful-Version", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewGetAllPreviewApiKeysRequest generates requests for GetAllPreviewApiKeys
 func NewGetAllPreviewApiKeysRequest(server string, spaceId SpaceId, params *GetAllPreviewApiKeysParams) (*http.Request, error) {
 	var err error
@@ -8758,6 +9086,17 @@ type ClientWithResponsesInterface interface {
 	UpdateLocaleWithBodyWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, localeId LocaleId, params *UpdateLocaleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateLocaleResponse, error)
 
 	UpdateLocaleWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, localeId LocaleId, params *UpdateLocaleParams, body UpdateLocaleJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateLocaleResponse, error)
+
+	// DeleteTagWithResponse request
+	DeleteTagWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *DeleteTagParams, reqEditors ...RequestEditorFn) (*DeleteTagResponse, error)
+
+	// GetTagWithResponse request
+	GetTagWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, reqEditors ...RequestEditorFn) (*GetTagResponse, error)
+
+	// UpsertTagWithBodyWithResponse request with any body
+	UpsertTagWithBodyWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpsertTagResponse, error)
+
+	UpsertTagWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, body UpsertTagJSONRequestBody, reqEditors ...RequestEditorFn) (*UpsertTagResponse, error)
 
 	// GetAllPreviewApiKeysWithResponse request
 	GetAllPreviewApiKeysWithResponse(ctx context.Context, spaceId SpaceId, params *GetAllPreviewApiKeysParams, reqEditors ...RequestEditorFn) (*GetAllPreviewApiKeysResponse, error)
@@ -10182,6 +10521,72 @@ func (r UpdateLocaleResponse) StatusCode() int {
 	return 0
 }
 
+type DeleteTagResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteTagResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteTagResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetTagResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Tag
+}
+
+// Status returns HTTPResponse.Status
+func (r GetTagResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetTagResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type UpsertTagResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Tag
+	JSON201      *Tag
+}
+
+// Status returns HTTPResponse.Status
+func (r UpsertTagResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpsertTagResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type GetAllPreviewApiKeysResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11247,6 +11652,41 @@ func (c *ClientWithResponses) UpdateLocaleWithResponse(ctx context.Context, spac
 		return nil, err
 	}
 	return ParseUpdateLocaleResponse(rsp)
+}
+
+// DeleteTagWithResponse request returning *DeleteTagResponse
+func (c *ClientWithResponses) DeleteTagWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *DeleteTagParams, reqEditors ...RequestEditorFn) (*DeleteTagResponse, error) {
+	rsp, err := c.DeleteTag(ctx, spaceId, environmentId, tagId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteTagResponse(rsp)
+}
+
+// GetTagWithResponse request returning *GetTagResponse
+func (c *ClientWithResponses) GetTagWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, reqEditors ...RequestEditorFn) (*GetTagResponse, error) {
+	rsp, err := c.GetTag(ctx, spaceId, environmentId, tagId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetTagResponse(rsp)
+}
+
+// UpsertTagWithBodyWithResponse request with arbitrary body returning *UpsertTagResponse
+func (c *ClientWithResponses) UpsertTagWithBodyWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpsertTagResponse, error) {
+	rsp, err := c.UpsertTagWithBody(ctx, spaceId, environmentId, tagId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpsertTagResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpsertTagWithResponse(ctx context.Context, spaceId SpaceId, environmentId EnvironmentId, tagId TagId, params *UpsertTagParams, body UpsertTagJSONRequestBody, reqEditors ...RequestEditorFn) (*UpsertTagResponse, error) {
+	rsp, err := c.UpsertTag(ctx, spaceId, environmentId, tagId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpsertTagResponse(rsp)
 }
 
 // GetAllPreviewApiKeysWithResponse request returning *GetAllPreviewApiKeysResponse
@@ -12976,6 +13416,81 @@ func ParseUpdateLocaleResponse(rsp *http.Response) (*UpdateLocaleResponse, error
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteTagResponse parses an HTTP response from a DeleteTagWithResponse call
+func ParseDeleteTagResponse(rsp *http.Response) (*DeleteTagResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteTagResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	return response, nil
+}
+
+// ParseGetTagResponse parses an HTTP response from a GetTagWithResponse call
+func ParseGetTagResponse(rsp *http.Response) (*GetTagResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetTagResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Tag
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpsertTagResponse parses an HTTP response from a UpsertTagWithResponse call
+func ParseUpsertTagResponse(rsp *http.Response) (*UpsertTagResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpsertTagResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Tag
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Tag
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
 
 	}
 
