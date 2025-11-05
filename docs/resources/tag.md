@@ -35,5 +35,4 @@ resource "contentful_tag" "example_tag" {
 ### Read-Only
 
 - `id` (String) Tag ID
-- `tag_id` (String) Tag Identifier
 - `version` (Number) The current version of the tag

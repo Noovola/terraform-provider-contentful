@@ -43,17 +43,16 @@ func TestTagResource_Basic(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:            resourceName,
-				ImportState:             true,
-				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"tag_id"},
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
 				ImportStateIdFunc: func(s *terraform.State) (string, error) {
 					rs, ok := s.RootModule().Resources[resourceName]
 					if !ok {
 						return "", fmt.Errorf("not found: %s", resourceName)
 					}
 					return fmt.Sprintf("%s:%s:%s",
-						rs.Primary.Attributes["tag_id"],
+						rs.Primary.Attributes["id"],
 						rs.Primary.Attributes["space_id"],
 						rs.Primary.Attributes["environment_id"],
 					), nil

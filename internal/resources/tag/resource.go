@@ -50,13 +50,6 @@ func (e *tagResource) Schema(_ context.Context, _ resource.SchemaRequest, respon
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
-			"tag_id": schema.StringAttribute{
-				Computed:    true,
-				Description: "Tag Identifier",
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
-				},
-			},
 			"version": schema.Int64Attribute{
 				Computed:    true,
 				Description: "The current version of the tag",
@@ -116,7 +109,6 @@ func (e *tagResource) Create(ctx context.Context, request resource.CreateRequest
 	}
 
 	plan.ID = types.StringValue(id.String())
-	plan.TagID = types.StringValue(id.String())
 
 	draft := plan.DraftForUpsert()
 
@@ -124,7 +116,7 @@ func (e *tagResource) Create(ctx context.Context, request resource.CreateRequest
 		ctx,
 		plan.SpaceID.ValueString(),
 		plan.EnvironmentID.ValueString(),
-		plan.TagID.ValueString(),
+		plan.ID.ValueString(),
 		nil,
 		draft,
 	)
