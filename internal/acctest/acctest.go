@@ -7,8 +7,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
-	"github.com/labd/terraform-provider-contentful/internal/provider"
-	"github.com/labd/terraform-provider-contentful/internal/utils"
+	"github.com/noovola/terraform-provider-contentful/internal/provider"
+	"github.com/noovola/terraform-provider-contentful/internal/utils"
 )
 
 func TestProvider() map[string]func() (tfprotov6.ProviderServer, error) {

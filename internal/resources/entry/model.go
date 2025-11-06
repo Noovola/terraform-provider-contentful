@@ -7,8 +7,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/iancoleman/orderedmap"
 
-	"github.com/labd/terraform-provider-contentful/internal/sdk"
-	"github.com/labd/terraform-provider-contentful/internal/utils"
+	"github.com/noovola/terraform-provider-contentful/internal/sdk"
+	"github.com/noovola/terraform-provider-contentful/internal/utils"
 )
 
 // Entry is the main resource schema data

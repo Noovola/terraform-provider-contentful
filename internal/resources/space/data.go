@@ -7,8 +7,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 
-	"github.com/labd/terraform-provider-contentful/internal/sdk"
-	"github.com/labd/terraform-provider-contentful/internal/utils"
+	"github.com/noovola/terraform-provider-contentful/internal/sdk"
+	"github.com/noovola/terraform-provider-contentful/internal/utils"
 )
 
 // Ensure the implementation satisfies the expected interfaces.

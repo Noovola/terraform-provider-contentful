@@ -3,8 +3,8 @@ package acctest
 import (
 	"os"
 
-	"github.com/labd/terraform-provider-contentful/internal/sdk"
-	"github.com/labd/terraform-provider-contentful/internal/utils"
+	"github.com/noovola/terraform-provider-contentful/internal/sdk"
+	"github.com/noovola/terraform-provider-contentful/internal/utils"
 )
 
 func GetClient() *sdk.ClientWithResponses {
