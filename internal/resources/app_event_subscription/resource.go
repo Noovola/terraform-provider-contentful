@@ -13,8 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"net/http"
 
-	"github.com/labd/terraform-provider-contentful/internal/sdk"
-	"github.com/labd/terraform-provider-contentful/internal/utils"
+	"github.com/noovola/terraform-provider-contentful/internal/sdk"
+	"github.com/noovola/terraform-provider-contentful/internal/utils"
 )
 
 // Ensure the implementation satisfies the expected interfaces.

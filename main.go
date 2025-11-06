@@ -7,7 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 
-	"github.com/labd/terraform-provider-contentful/internal/provider"
+	"github.com/noovola/terraform-provider-contentful/internal/provider"
 )
 
 // Run "go generate" to format example terraform files and generate the docs for the registry/website
@@ -36,7 +36,7 @@ func main() {
 	flag.Parse()
 
 	opts := providerserver.ServeOpts{
-		Address: "registry.terraform.io/labd/contentful",
+		Address: "registry.terraform.io/noovola/contentful",
 		Debug:   debug,
 	}
 

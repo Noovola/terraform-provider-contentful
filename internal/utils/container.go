@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"github.com/labd/terraform-provider-contentful/internal/sdk"
+	"github.com/noovola/terraform-provider-contentful/internal/sdk"
 )
 
 type ProviderData struct {

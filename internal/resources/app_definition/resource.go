@@ -18,10 +18,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/labd/terraform-provider-contentful/internal/custommodifier"
-	"github.com/labd/terraform-provider-contentful/internal/customvalidator"
-	"github.com/labd/terraform-provider-contentful/internal/sdk"
-	"github.com/labd/terraform-provider-contentful/internal/utils"
+	"github.com/noovola/terraform-provider-contentful/internal/custommodifier"
+	"github.com/noovola/terraform-provider-contentful/internal/customvalidator"
+	"github.com/noovola/terraform-provider-contentful/internal/sdk"
+	"github.com/noovola/terraform-provider-contentful/internal/utils"
 )
 
 //go:embed bundle.zip

@@ -10,8 +10,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/labd/terraform-provider-contentful/internal/acctest"
-	"github.com/labd/terraform-provider-contentful/internal/sdk"
+	"github.com/noovola/terraform-provider-contentful/internal/acctest"
+	"github.com/noovola/terraform-provider-contentful/internal/sdk"
 )
 
 func TestTagResource_Basic(t *testing.T) {

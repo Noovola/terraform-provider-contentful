@@ -1,5 +1,4 @@
-![Go](https://github.com/labd/terraform-provider-contentful/workflows/Go/badge.svg?branch=master)
-[![license](https://img.shields.io/github/license/labd/terraform-provider-contentful.svg)](https://github.com/labd/terraform-provider-contentful/blob/master/LICENSE)
+[![license](https://img.shields.io/github/license/noovola/terraform-provider-contentful.svg)](https://github.com/noovola/terraform-provider-contentful/blob/master/LICENSE)
 
 Terraform Provider for [Contentful's](https://www.contentful.com) Content Management API
 
@@ -150,7 +149,7 @@ Julien Fabre: [Writing a Terraform provider](http://blog.jfabre.net/2017/01/22/w
 
 ## Support
 
-If you have a problem with this provider, please file an [issue](https://github.com/labd/terraform-provider-contentful/issues/new) here on Github.
+If you have a problem with this provider, please file an [issue](https://github.com/noovola/terraform-provider-contentful/issues/new) here on Github.
 
 ## License
 

@@ -12,8 +12,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 
-	"github.com/labd/terraform-provider-contentful/internal/acctest"
-	"github.com/labd/terraform-provider-contentful/internal/provider"
+	"github.com/noovola/terraform-provider-contentful/internal/acctest"
+	"github.com/noovola/terraform-provider-contentful/internal/provider"
 )
 
 func TestAppEventSubscriptionResource_Basic(t *testing.T) {

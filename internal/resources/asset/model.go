@@ -3,7 +3,7 @@ package asset
 import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
-	"github.com/labd/terraform-provider-contentful/internal/sdk"
+	"github.com/noovola/terraform-provider-contentful/internal/sdk"
 )
 
 // Asset is the main resource schema data
